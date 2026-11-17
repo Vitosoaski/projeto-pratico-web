@@ -1,0 +1,15 @@
+# Binário
+/ingressos
+*.exe
+
+# Certificados locais
+certs/
+*.pem
+
+# Ambiente
+.env
+
+# Editor/OS
+.idea/
+.vscode/
+.DS_Store
