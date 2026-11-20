@@ -11,6 +11,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/joho/godotenv"
+
 	"ingressos/internal/store"
 )
 
@@ -19,6 +21,7 @@ import (
 func novoServidor(t *testing.T) (*httptest.Server, *store.Store) {
 	t.Helper()
 
+	_ = godotenv.Load("../../.env")
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {
 		t.Skip("TEST_DATABASE_URL não definida")

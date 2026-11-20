@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/joho/godotenv"
+
 	"ingressos/internal/api"
 	"ingressos/internal/store"
 )
@@ -15,6 +17,9 @@ import (
 func main() {
 	dev := flag.Bool("dev", false, "lê os arquivos de web/ direto do disco")
 	flag.Parse()
+
+	// carrega o .env se existir; variáveis já definidas no sistema têm prioridade
+	_ = godotenv.Load()
 
 	// no modo dev dá pra mexer no HTML/CSS/JS sem recompilar
 	var static fs.FS = webFS
@@ -24,7 +29,7 @@ func main() {
 
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://ingressos:ingressos@localhost:5432/ingressos"
+		log.Fatal("DATABASE_URL não definida (veja o .env.example)")
 	}
 	st, err := store.Open(context.Background(), dbURL)
 	if err != nil {
