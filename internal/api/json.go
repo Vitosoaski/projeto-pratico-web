@@ -2,8 +2,13 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
 	"log"
+	"mime"
 	"net/http"
+	"strings"
 )
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -16,4 +21,42 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 
 func writeError(w http.ResponseWriter, status int, msg string) {
 	writeJSON(w, status, map[string]string{"erro": msg})
+}
+
+// decodeJSON lê o corpo da requisição em dst. Em caso de problema já
+// responde com o erro adequado e retorna false.
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	tipo, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if tipo != "application/json" {
+		writeError(w, http.StatusUnsupportedMediaType, "envie o corpo como application/json")
+		return false
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // 1 MB
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+
+	if err := dec.Decode(dst); err != nil {
+		writeError(w, http.StatusBadRequest, "JSON inválido: "+mensagemJSON(err))
+		return false
+	}
+	if dec.More() {
+		writeError(w, http.StatusBadRequest, "JSON inválido: envie apenas um objeto")
+		return false
+	}
+	return true
+}
+
+func mensagemJSON(err error) string {
+	var tipoErrado *json.UnmarshalTypeError
+	switch {
+	case errors.As(err, &tipoErrado):
+		return fmt.Sprintf("o campo %q tem tipo errado", tipoErrado.Field)
+	case strings.HasPrefix(err.Error(), "json: unknown field "):
+		return "campo desconhecido " + strings.TrimPrefix(err.Error(), "json: unknown field ")
+	case errors.Is(err, io.EOF):
+		return "corpo vazio"
+	default:
+		return "formato incorreto"
+	}
 }

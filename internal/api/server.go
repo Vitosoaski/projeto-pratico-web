@@ -22,6 +22,7 @@ func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/saude", s.saude)
+	mux.HandleFunc("POST /api/auth/cadastro", s.cadastro)
 
 	web, err := fs.Sub(s.static, "web")
 	if err != nil {
@@ -29,7 +30,7 @@ func (s *Server) Routes() http.Handler {
 	}
 	mux.Handle("/", http.FileServer(http.FS(web)))
 
-	return mux
+	return logger(recoverer(mux))
 }
 
 func (s *Server) saude(w http.ResponseWriter, r *http.Request) {
