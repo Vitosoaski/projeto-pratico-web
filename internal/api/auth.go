@@ -68,5 +68,53 @@ func (s *Server) cadastro(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// já entra logado depois de criar a conta
+	if err := s.iniciarSessao(w, r, u.ID); err != nil {
+		erroInterno(w, r, err)
+		return
+	}
 	writeJSON(w, http.StatusCreated, u)
+}
+
+type loginReq struct {
+	Email string `json:"email"`
+	Senha string `json:"senha"`
+}
+
+// hash usado quando o e-mail não existe, para o login demorar o mesmo tempo
+// e não dar pista de quais e-mails estão cadastrados.
+var hashFalso, _ = bcrypt.GenerateFromPassword([]byte("senha-que-ninguem-usa"), bcrypt.DefaultCost)
+
+func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	var l loginReq
+	if !decodeJSON(w, r, &l) {
+		return
+	}
+	l.Email = normalizarEmail(l.Email)
+	if l.Email == "" || l.Senha == "" {
+		writeError(w, http.StatusBadRequest, "informe e-mail e senha")
+		return
+	}
+
+	u, err := s.store.UsuarioPorEmail(r.Context(), l.Email)
+	if errors.Is(err, store.ErrNaoEncontrado) {
+		bcrypt.CompareHashAndPassword(hashFalso, []byte(l.Senha))
+		writeError(w, http.StatusUnauthorized, "e-mail ou senha inválidos")
+		return
+	}
+	if err != nil {
+		erroInterno(w, r, err)
+		return
+	}
+
+	if bcrypt.CompareHashAndPassword([]byte(u.SenhaHash), []byte(l.Senha)) != nil {
+		writeError(w, http.StatusUnauthorized, "e-mail ou senha inválidos")
+		return
+	}
+
+	if err := s.iniciarSessao(w, r, u.ID); err != nil {
+		erroInterno(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, u)
 }

@@ -127,3 +127,136 @@ func TestPanicVira500(t *testing.T) {
 		t.Errorf("corpo = %s", rec.Body.String())
 	}
 }
+
+func cookieSessao(resp *http.Response) *http.Cookie {
+	for _, c := range resp.Cookies() {
+		if c.Name == "sessao" {
+			return c
+		}
+	}
+	return nil
+}
+
+func TestCadastroJaLoga(t *testing.T) {
+	ts, _ := novoServidor(t)
+	resp, _ := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/cadastro", cadastroValido())
+
+	c := cookieSessao(resp)
+	if c == nil {
+		t.Fatal("cadastro não criou cookie de sessão")
+	}
+	if !c.HttpOnly || !c.Secure || c.SameSite != http.SameSiteLaxMode {
+		t.Errorf("cookie sem as flags de segurança: %+v", c)
+	}
+}
+
+func TestLogin(t *testing.T) {
+	ts, _ := novoServidor(t)
+	req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/cadastro", cadastroValido())
+
+	// outro "navegador", sem o cookie do cadastro
+	resp, corpo := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/login",
+		map[string]any{"email": "ANA@x.com", "senha": "12345678"})
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, corpo = %v", resp.StatusCode, corpo)
+	}
+	if corpo["email"] != "ana@x.com" {
+		t.Errorf("corpo = %v", corpo)
+	}
+	if cookieSessao(resp) == nil {
+		t.Error("login não criou cookie de sessão")
+	}
+}
+
+func TestLoginInvalido(t *testing.T) {
+	ts, _ := novoServidor(t)
+	c := novoCliente(t, ts)
+	req(t, c, "POST", ts.URL+"/api/auth/cadastro", cadastroValido())
+
+	casos := map[string]map[string]any{
+		"senha errada":      {"email": "ana@x.com", "senha": "senhaerrada"},
+		"email inexistente": {"email": "ninguem@x.com", "senha": "12345678"},
+	}
+	for nome, corpo := range casos {
+		t.Run(nome, func(t *testing.T) {
+			resp, r := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/login", corpo)
+			if resp.StatusCode != http.StatusUnauthorized {
+				t.Fatalf("status = %d, esperado 401", resp.StatusCode)
+			}
+			// mesma mensagem nos dois casos para não revelar quais e-mails existem
+			if r["erro"] != "e-mail ou senha inválidos" {
+				t.Errorf("erro = %v", r["erro"])
+			}
+		})
+	}
+
+	resp, _ := req(t, c, "POST", ts.URL+"/api/auth/login", map[string]any{"email": "ana@x.com"})
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("login sem senha: status = %d, esperado 400", resp.StatusCode)
+	}
+}
+
+func TestRequireAuth(t *testing.T) {
+	ts, st := novoServidor(t)
+	s := New(st, estaticosTeste())
+	h := s.requireAuth(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"nome": usuarioDe(r).Nome})
+	})
+
+	resp, _ := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/cadastro", cadastroValido())
+	cookie := cookieSessao(resp)
+
+	chamar := func(c *http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", "/", nil)
+		if c != nil {
+			r.AddCookie(c)
+		}
+		rec := httptest.NewRecorder()
+		h(rec, r)
+		return rec
+	}
+
+	if rec := chamar(nil); rec.Code != http.StatusUnauthorized {
+		t.Errorf("sem cookie: status = %d, esperado 401", rec.Code)
+	}
+	if rec := chamar(&http.Cookie{Name: "sessao", Value: "inventada"}); rec.Code != http.StatusUnauthorized {
+		t.Errorf("sessão inventada: status = %d, esperado 401", rec.Code)
+	}
+	rec := chamar(cookie)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Ana") {
+		t.Errorf("sessão válida: status = %d, corpo = %s", rec.Code, rec.Body.String())
+	}
+
+	st.Pool().Exec(context.Background(), "UPDATE sessoes SET expira_em = now() - interval '1 minute'")
+	if rec := chamar(cookie); rec.Code != http.StatusUnauthorized {
+		t.Errorf("sessão expirada: status = %d, esperado 401", rec.Code)
+	}
+}
+
+func TestRequireAdmin(t *testing.T) {
+	ts, st := novoServidor(t)
+	s := New(st, estaticosTeste())
+	h := s.requireAdmin(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	resp, _ := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/cadastro", cadastroValido())
+	cookie := cookieSessao(resp)
+
+	chamar := func() int {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		h(rec, r)
+		return rec.Code
+	}
+
+	if code := chamar(); code != http.StatusForbidden {
+		t.Errorf("usuário comum: status = %d, esperado 403", code)
+	}
+	st.Pool().Exec(context.Background(), "UPDATE usuarios SET papel = 'admin'")
+	if code := chamar(); code != http.StatusNoContent {
+		t.Errorf("admin: status = %d, esperado 204", code)
+	}
+}

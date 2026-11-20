@@ -24,6 +24,7 @@ func (s *Server) Routes() http.Handler {
 
 	mux.HandleFunc("GET /api/saude", s.saude)
 	mux.HandleFunc("POST /api/auth/cadastro", s.cadastro)
+	mux.HandleFunc("POST /api/auth/login", s.login)
 
 	web, err := fs.Sub(s.static, "web")
 	if err != nil {
