@@ -32,6 +32,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/shows/{id}", s.buscarShow)
 	mux.HandleFunc("POST /api/shows", s.requireAdmin(s.criarShow))
 	mux.HandleFunc("PUT /api/shows/{id}", s.requireAdmin(s.atualizarShow))
+	mux.HandleFunc("DELETE /api/shows/{id}", s.requireAdmin(s.apagarShow))
 
 	web, err := fs.Sub(s.static, "web")
 	if err != nil {
