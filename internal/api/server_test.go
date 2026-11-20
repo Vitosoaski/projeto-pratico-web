@@ -52,3 +52,27 @@ func TestBancoConecta(t *testing.T) {
 		t.Errorf("corpo = %v", corpo)
 	}
 }
+
+func TestMetodoErrado(t *testing.T) {
+	rec := httptest.NewRecorder()
+	New(nil, estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("POST", "/api/saude", nil))
+
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("status = %d, esperado 405", rec.Code)
+	}
+	if allow := rec.Header().Get("Allow"); !strings.Contains(allow, "GET") {
+		t.Errorf("Allow = %q", allow)
+	}
+}
+
+func TestRotaAPIInexistente(t *testing.T) {
+	rec := httptest.NewRecorder()
+	New(nil, estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("GET", "/api/nada", nil))
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, esperado 404", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), `"erro"`) {
+		t.Errorf("404 da API deveria ser JSON: %s", rec.Body.String())
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"strings"
 
 	"ingressos/internal/store"
 )
@@ -28,7 +29,14 @@ func (s *Server) Routes() http.Handler {
 	if err != nil {
 		log.Fatalf("pasta web não encontrada: %v", err)
 	}
-	mux.Handle("/", http.FileServer(http.FS(web)))
+	arquivos := http.FileServer(http.FS(web))
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			writeError(w, http.StatusNotFound, "rota não encontrada")
+			return
+		}
+		arquivos.ServeHTTP(w, r)
+	})
 
 	return logger(recoverer(mux))
 }
