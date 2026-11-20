@@ -16,7 +16,7 @@ func estaticosTeste() fstest.MapFS {
 
 func TestSaude(t *testing.T) {
 	rec := httptest.NewRecorder()
-	New(estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("GET", "/api/saude", nil))
+	New(nil, estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("GET", "/api/saude", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, esperado 200", rec.Code)
@@ -31,12 +31,24 @@ func TestSaude(t *testing.T) {
 
 func TestServeIndex(t *testing.T) {
 	rec := httptest.NewRecorder()
-	New(estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	New(nil, estaticosTeste()).Routes().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, esperado 200", rec.Code)
 	}
 	if !strings.Contains(rec.Body.String(), "<h1>Ingressos</h1>") {
 		t.Errorf("index não servido: %s", rec.Body.String())
+	}
+}
+
+func TestBancoConecta(t *testing.T) {
+	ts, _ := novoServidor(t)
+	resp, corpo := req(t, novoCliente(t, ts), "GET", ts.URL+"/api/saude", nil)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	if corpo["status"] != "ok" {
+		t.Errorf("corpo = %v", corpo)
 	}
 }

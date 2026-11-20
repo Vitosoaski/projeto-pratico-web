@@ -4,15 +4,18 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+
+	"ingressos/internal/store"
 )
 
 type Server struct {
+	store  *store.Store
 	static fs.FS
 }
 
 // static deve conter a pasta web/ na raiz.
-func New(static fs.FS) *Server {
-	return &Server{static: static}
+func New(st *store.Store, static fs.FS) *Server {
+	return &Server{store: st, static: static}
 }
 
 func (s *Server) Routes() http.Handler {

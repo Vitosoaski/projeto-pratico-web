@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"io/fs"
 	"log"
@@ -8,6 +9,7 @@ import (
 	"os"
 
 	"ingressos/internal/api"
+	"ingressos/internal/store"
 )
 
 func main() {
@@ -20,7 +22,17 @@ func main() {
 		static = os.DirFS(".")
 	}
 
-	srv := api.New(static)
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "postgres://ingressos:ingressos@localhost:5432/ingressos"
+	}
+	st, err := store.Open(context.Background(), dbURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer st.Close()
+
+	srv := api.New(st, static)
 
 	porta := os.Getenv("PORT")
 	if porta == "" {
