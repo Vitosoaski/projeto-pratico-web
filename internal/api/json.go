@@ -8,6 +8,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -59,4 +60,14 @@ func mensagemJSON(err error) string {
 	default:
 		return "formato incorreto"
 	}
+}
+
+// pathID lê o {id} da rota. Se não for um número positivo responde 400 e retorna false.
+func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "id inválido")
+		return 0, false
+	}
+	return id, true
 }

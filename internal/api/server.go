@@ -28,6 +28,11 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/auth/logout", s.requireAuth(s.logout))
 	mux.HandleFunc("GET /api/auth/me", s.requireAuth(s.me))
 
+	mux.HandleFunc("GET /api/shows", s.listarShows)
+	mux.HandleFunc("GET /api/shows/{id}", s.buscarShow)
+	mux.HandleFunc("POST /api/shows", s.requireAdmin(s.criarShow))
+	mux.HandleFunc("PUT /api/shows/{id}", s.requireAdmin(s.atualizarShow))
+
 	web, err := fs.Sub(s.static, "web")
 	if err != nil {
 		log.Fatalf("pasta web não encontrada: %v", err)
