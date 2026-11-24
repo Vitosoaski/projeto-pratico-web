@@ -55,13 +55,17 @@ func novoServidor(t *testing.T) (*httptest.Server, *store.Store) {
 // como se fosse um navegador diferente.
 func novoCliente(t *testing.T, ts *httptest.Server) *http.Client {
 	t.Helper()
+	// ts.Client() devolve sempre o mesmo objeto; criamos um novo com o mesmo transporte TLS
+	return &http.Client{Transport: ts.Client().Transport, Jar: novoJar(t)}
+}
+
+func novoJar(t *testing.T) http.CookieJar {
+	t.Helper()
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := ts.Client()
-	c.Jar = jar
-	return c
+	return jar
 }
 
 // fazerReq envia corpo como JSON e devolve a resposta e o corpo bruto.
