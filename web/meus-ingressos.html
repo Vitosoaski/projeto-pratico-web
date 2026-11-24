@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus ingressos · Ingressos</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <a class="logo" href="/">🎟️ Ingressos</a>
+      <nav id="menu" aria-label="Menu principal"></nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Meus ingressos</h1>
+    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+
+    <section class="painel">
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Show</th>
+              <th scope="col">Data</th>
+              <th scope="col">Setor</th>
+              <th scope="col">Qtd.</th>
+              <th scope="col">Total</th>
+              <th scope="col"><span class="suave">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="ingressos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>Projeto acadêmico · Sistema de Ingressos</footer>
+
+  <script type="module" src="/js/meus-ingressos.js"></script>
+</body>
+</html>
