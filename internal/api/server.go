@@ -34,6 +34,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("PUT /api/shows/{id}", s.requireAdmin(s.atualizarShow))
 	mux.HandleFunc("DELETE /api/shows/{id}", s.requireAdmin(s.apagarShow))
 
+	mux.HandleFunc("POST /api/shows/{id}/setores", s.requireAdmin(s.criarSetor))
+	mux.HandleFunc("PATCH /api/setores/{id}", s.requireAdmin(s.atualizarSetor))
+	mux.HandleFunc("DELETE /api/setores/{id}", s.requireAdmin(s.apagarSetor))
+
 	web, err := fs.Sub(s.static, "web")
 	if err != nil {
 		log.Fatalf("pasta web não encontrada: %v", err)
