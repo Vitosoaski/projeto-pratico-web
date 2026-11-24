@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · Ingressos</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <a class="logo" href="/">🎟️ Ingressos</a>
+      <nav id="menu" aria-label="Menu principal"></nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Administração</h1>
+    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+
+    <div id="painel-admin" hidden>
+      <section class="painel" aria-labelledby="titulo-form-show">
+        <h2 id="titulo-form-show">Novo show</h2>
+        <form id="form-show">
+          <input type="hidden" name="id">
+          <div class="linha">
+            <label>Título
+              <input type="text" name="titulo" maxlength="200" required>
+            </label>
+            <label>Artista
+              <input type="text" name="artista" maxlength="200" required>
+            </label>
+          </div>
+          <div class="linha">
+            <label>Local
+              <input type="text" name="local" maxlength="200" required>
+            </label>
+            <label>Data e hora
+              <input type="datetime-local" name="data_hora" required>
+            </label>
+          </div>
+          <label>Descrição
+            <textarea name="descricao" rows="3" maxlength="2000"></textarea>
+          </label>
+          <div class="acoes">
+            <button class="botao" type="submit">Salvar show</button>
+            <button class="botao secundario" type="button" id="cancelar-edicao" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <h2>Shows cadastrados</h2>
+      <div id="lista-admin"></div>
+    </div>
+  </main>
+
+  <footer>Projeto acadêmico · Sistema de Ingressos</footer>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

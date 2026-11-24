@@ -17,6 +17,9 @@
 
 * { box-sizing: border-box; }
 
+/* garante que o atributo hidden sempre esconda, mesmo com display definido em classes */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -122,7 +125,8 @@ h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
 }
 
 .card h2 { margin: 0; font-size: 1.15rem; }
-.card .preco { font-weight: 600; margin-top: auto; padding-top: 0.5rem; }
+.card p { margin: 0; }
+.card .preco { font-weight: 600; margin-top: auto; padding: 0.5rem 0 0.25rem; }
 
 /* ---------- formulários ---------- */
 form { display: flex; flex-direction: column; gap: 0.85rem; }
