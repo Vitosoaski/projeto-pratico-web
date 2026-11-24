@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar · Ingressos</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <a class="logo" href="/">🎟️ Ingressos</a>
+      <nav id="menu" aria-label="Menu principal"></nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Entrar ou criar conta</h1>
+    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+
+    <div class="duas-colunas">
+      <section class="painel" aria-labelledby="titulo-entrar">
+        <h2 id="titulo-entrar">Já tenho conta</h2>
+        <form id="form-login">
+          <label>E-mail
+            <input type="email" name="email" autocomplete="email" required>
+          </label>
+          <label>Senha
+            <input type="password" name="senha" autocomplete="current-password" required>
+          </label>
+          <button class="botao" type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-cadastro">
+        <h2 id="titulo-cadastro">Criar conta</h2>
+        <form id="form-cadastro">
+          <label>Nome
+            <input type="text" name="nome" autocomplete="name" minlength="2" maxlength="100" required>
+          </label>
+          <label>E-mail
+            <input type="email" name="email" autocomplete="email" required>
+          </label>
+          <label>Senha (mínimo 8 caracteres)
+            <input type="password" name="senha" autocomplete="new-password" minlength="8" maxlength="72" required>
+          </label>
+          <button class="botao" type="submit">Criar conta</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>Projeto acadêmico · Sistema de Ingressos</footer>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>
