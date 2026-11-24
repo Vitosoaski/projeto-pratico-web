@@ -131,3 +131,22 @@ func (s *Server) atualizarShow(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, sh)
 }
+
+func (s *Server) apagarShow(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+
+	err := s.store.ApagarShow(r.Context(), id)
+	switch {
+	case errors.Is(err, store.ErrNaoEncontrado):
+		writeError(w, http.StatusNotFound, "show não encontrado")
+	case errors.Is(err, store.ErrTemIngressos):
+		writeError(w, http.StatusConflict, "não é possível apagar: o show já tem ingressos vendidos")
+	case err != nil:
+		erroInterno(w, r, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
