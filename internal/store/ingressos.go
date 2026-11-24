@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	ErrEsgotado    = errors.New("ingressos esgotados para este setor")
+	ErrEsgotado    = errors.New("não há ingressos suficientes neste setor (esgotado)")
 	ErrShowPassado = errors.New("este show já aconteceu")
 )
 

@@ -3,11 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ingressos</title>
+  <title>Shows · Ingressos</title>
+  <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
+  <header>
+    <div class="topo">
+      <a class="logo" href="/">🎟️ Ingressos</a>
+      <nav id="menu" aria-label="Menu principal"></nav>
+    </div>
+  </header>
+
   <main>
-    <h1>Ingressos</h1>
+    <h1>Próximos shows</h1>
+    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+    <ul id="lista-shows" class="grade" aria-busy="true"></ul>
   </main>
+
+  <footer>Projeto acadêmico · Sistema de Ingressos</footer>
+
+  <script type="module" src="/js/shows.js"></script>
 </body>
 </html>
