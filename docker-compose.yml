@@ -16,5 +16,22 @@ services:
       timeout: 3s
       retries: 15
 
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # dentro do compose o banco é acessado pelo nome do serviço (db)
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      PORT: "8443"
+      # se TLS_CERT e TLS_KEY estiverem no .env, o servidor sobe em HTTPS
+      TLS_CERT: ${TLS_CERT:-}
+      TLS_KEY: ${TLS_KEY:-}
+    volumes:
+      - ./certs:/app/certs:ro
+    ports:
+      - "8443:8443"
+
 volumes:
   dados:
