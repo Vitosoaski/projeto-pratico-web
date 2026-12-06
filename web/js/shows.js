@@ -33,12 +33,24 @@ function cardDoShow(show) {
     preco = restantes === 0 ? 'Esgotado' : `A partir de ${formatarPreco(Math.min(...precos))}`;
   }
 
-  return criar('li', { class: 'card' },
-    criar('h2', {}, show.titulo),
-    criar('p', { class: 'suave' }, show.artista),
-    criar('p', {}, criar('time', { datetime: show.data_hora }, formatarData(show.data_hora))),
-    criar('p', {}, show.local),
-    criar('p', { class: 'preco' }, preco),
-    criar('a', { class: 'botao', href: `/show.html?id=${show.id}` }, 'Ver ingressos'),
+  const data = new Date(show.data_hora);
+  const dia = data.toLocaleDateString('pt-BR', { day: '2-digit' });
+  const mes = data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+  const hora = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  // cada show é uma linha da agenda: data | título e local | preço e botão
+  return criar('li', {},
+    criar('article', { class: 'show-linha' },
+      criar('time', { class: 'data', datetime: show.data_hora, title: formatarData(show.data_hora) },
+        criar('span', { class: 'dia' }, dia),
+        criar('span', { class: 'mes' }, mes)),
+      criar('div', { class: 'show-info' },
+        criar('h2', {}, show.titulo),
+        criar('p', { class: 'artista' }, show.artista),
+        criar('p', {}, `${show.local} · ${hora}`)),
+      criar('div', { class: 'show-compra' },
+        criar('p', { class: restantes === 0 && precos.length > 0 ? 'preco esgotado' : 'preco' }, preco),
+        criar('a', { class: 'botao secundario', href: `/show.html?id=${show.id}` }, 'Ver ingressos')),
+    ),
   );
 }

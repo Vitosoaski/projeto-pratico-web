@@ -24,6 +24,11 @@ export async function montarMenu() {
     itens.push(criar('li', {}, criar('a', { href: '/login.html' }, 'Entrar')));
   }
 
+  // destaca o link da página atual
+  for (const link of itens.map((li) => li.querySelector('a')).filter(Boolean)) {
+    if (link.getAttribute('href') === location.pathname) link.setAttribute('aria-current', 'page');
+  }
+
   nav.replaceChildren(criar('ul', {}, ...itens));
   return usuario;
 }
