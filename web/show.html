@@ -1,79 +1,88 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
-  <title>Show · Ingressos</title>
-  <link rel="stylesheet" href="/css/estilo.css">
-</head>
-<body>
-  <header>
-    <div class="topo">
-      <a class="logo" href="/">Ingressos</a>
-      <nav id="menu" aria-label="Menu principal"></nav>
-    </div>
-  </header>
-
-  <main>
-    <a class="voltar" href="/">← Todos os shows</a>
-    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
-
-    <article id="show" hidden>
-      <header class="show-cabecalho">
-        <span class="sobretitulo">Show</span>
-        <h1 id="titulo"></h1>
-        <p id="detalhes" class="suave"></p>
-      </header>
-
-      <div class="show-grade">
-        <div>
-          <p id="descricao"></p>
-
-          <section aria-labelledby="titulo-setores">
-            <h2 id="titulo-setores">Setores</h2>
-            <div class="tabela-rolagem">
-              <table>
-                <thead>
-                  <tr><th scope="col">Setor</th><th scope="col">Preço</th><th scope="col">Disponíveis</th></tr>
-                </thead>
-                <tbody id="setores"></tbody>
-              </table>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+        <title>Show · Ingressos</title>
+        <link rel="stylesheet" href="/css/estilo.css">
+    </head>
+    <body>
+        <header>
+            <div class="topo">
+                <a class="logo" href="/">Ingressos</a>
+                <nav id="menu" aria-label="Menu principal"></nav>
             </div>
-          </section>
-        </div>
+        </header>
 
-        <section class="painel compra" aria-labelledby="titulo-compra">
-          <h2 id="titulo-compra">Comprar</h2>
-          <p id="aviso-compra" class="alerta" role="status" aria-live="polite"></p>
-          <form id="form-compra">
-            <div class="linha">
-              <label>Setor
-                <select name="setor_id" required></select>
-              </label>
-              <label>Quantidade
-                <select name="quantidade">
-                  <option>1</option><option>2</option><option>3</option><option>4</option>
-                </select>
-              </label>
+        <main>
+            <a class="voltar" href="/">← Todos os shows</a>
+            <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+
+            <article id="show" hidden>
+                <header class="show-cabecalho">
+                    <span class="sobretitulo">Show</span>
+                    <h1 id="titulo"></h1>
+                    <p id="detalhes" class="suave"></p>
+                </header>
+
+                <div class="show-grade">
+                    <div>
+                        <p id="descricao"></p>
+
+                        <section aria-labelledby="titulo-setores">
+                            <h2 id="titulo-setores">Setores</h2>
+                            <div class="tabela-rolagem">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Setor</th>
+                                            <th scope="col">Preço</th>
+                                            <th scope="col">Disponíveis</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="setores"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="painel compra" aria-labelledby="titulo-compra">
+                        <h2 id="titulo-compra">Comprar</h2>
+                        <p id="aviso-compra" class="alerta" role="status" aria-live="polite"></p>
+                        <form id="form-compra">
+                            <div class="linha">
+                                <label>
+                                    Setor
+                                    <select name="setor_id" required></select>
+                                </label>
+                                <label>
+                                    Quantidade
+                                    <select name="quantidade">
+                                        <option>1</option>
+                                        <option>2</option>
+                                        <option>3</option>
+                                        <option>4</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <p id="total" class="suave"></p>
+                            <button class="botao" type="submit">Comprar ingressos</button>
+                        </form>
+                    </section>
+                </div>
+            </article>
+        </main>
+
+        <footer>
+            <div class="rodape">
+                <span class="logo">Ingressos</span>
+                <span>Projeto acadêmico · Desenvolvimento Web</span>
             </div>
-            <p id="total" class="suave"></p>
-            <button class="botao" type="submit">Comprar ingressos</button>
-          </form>
-        </section>
-      </div>
-    </article>
-  </main>
+        </footer>
 
-  <footer>
-    <div class="rodape">
-      <span class="logo">Ingressos</span>
-      <span>Projeto acadêmico · Desenvolvimento Web</span>
-    </div>
-  </footer>
-
-  <script type="module" src="/js/show.js"></script>
-</body>
+        <script type="module" src="/js/show.js"></script>
+    </body>
 </html>

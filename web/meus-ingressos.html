@@ -1,52 +1,52 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
-  <title>Meus ingressos · Ingressos</title>
-  <link rel="stylesheet" href="/css/estilo.css">
-</head>
-<body>
-  <header>
-    <div class="topo">
-      <a class="logo" href="/">Ingressos</a>
-      <nav id="menu" aria-label="Menu principal"></nav>
-    </div>
-  </header>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+        <title>Meus ingressos · Ingressos</title>
+        <link rel="stylesheet" href="/css/estilo.css">
+    </head>
+    <body>
+        <header>
+            <div class="topo">
+                <a class="logo" href="/">Ingressos</a>
+                <nav id="menu" aria-label="Menu principal"></nav>
+            </div>
+        </header>
 
-  <main>
-    <h1>Meus ingressos</h1>
-    <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
+        <main>
+            <h1>Meus ingressos</h1>
+            <p id="aviso" class="alerta" role="alert" aria-live="polite"></p>
 
-    <section class="painel">
-      <div class="tabela-rolagem">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Show</th>
-              <th scope="col">Data</th>
-              <th scope="col">Setor</th>
-              <th scope="col">Qtd.</th>
-              <th scope="col">Total</th>
-              <th scope="col"><span class="suave">Ações</span></th>
-            </tr>
-          </thead>
-          <tbody id="ingressos"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+            <section class="painel">
+                <div class="tabela-rolagem">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Show</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Setor</th>
+                                <th scope="col">Qtd.</th>
+                                <th scope="col">Total</th>
+                                <th scope="col"><span class="suave">Ações</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ingressos"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
 
-  <footer>
-    <div class="rodape">
-      <span class="logo">Ingressos</span>
-      <span>Projeto acadêmico · Desenvolvimento Web</span>
-    </div>
-  </footer>
+        <footer>
+            <div class="rodape">
+                <span class="logo">Ingressos</span>
+                <span>Projeto acadêmico · Desenvolvimento Web</span>
+            </div>
+        </footer>
 
-  <script type="module" src="/js/meus-ingressos.js"></script>
-</body>
+        <script type="module" src="/js/meus-ingressos.js"></script>
+    </body>
 </html>
