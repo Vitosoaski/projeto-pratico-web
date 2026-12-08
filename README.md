@@ -63,11 +63,7 @@ O seed cria dois usuários para testar: o administrador `admin@ingressos.local`,
 
 É um monolito: o mesmo programa em Go responde a API e entrega as páginas. Tudo que começa com `/api/` cai nos handlers, que falam com o Postgres e devolvem JSON, e o resto é servido da pasta `web/`.
 
-```
-Navegador ──HTTPS──▶ servidor Go (net/http)
-                      ├── /api/...  handlers que respondem JSON ──▶ PostgreSQL
-                      └── /...      arquivos de web/ (HTML, CSS, JS)
-```
+![Diagrama da arquitetura](docs/arquitetura.png)
 
 O `main.go` lê a configuração, conecta no banco e sobe o servidor, e o `web.go` só embute a pasta `web/` no binário. As rotas, os handlers, os middlewares (login, admin, log e recover) e os testes ficam em `internal/api/`, e as funções com o SQL de cada tabela ficam em `internal/store/`. Os scripts do banco estão em `db/`. O `Dockerfile` faz o build em dois estágios, compilando com a imagem do Go e deixando na imagem final só o binário, e o `docker-compose.yml` define os serviços `db` e `app`.
 
