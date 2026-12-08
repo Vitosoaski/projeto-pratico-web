@@ -33,5 +33,16 @@ services:
     ports:
       - "8443:8443"
 
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+    restart: unless-stopped
+    profiles:
+      - tunnel
+
 volumes:
   dados:
