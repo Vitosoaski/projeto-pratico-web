@@ -42,6 +42,8 @@ func TestCadastroValidacao(t *testing.T) {
 		"nome curto":     {"nome": "A", "email": "a@x.com", "senha": "12345678"},
 		"email inválido": {"nome": "Ana", "email": "nao-email", "senha": "12345678"},
 		"senha curta":    {"nome": "Ana", "email": "a@x.com", "senha": "123"},
+		"senha longa":    {"nome": "Ana", "email": "a@x.com", "senha": strings.Repeat("a", 73)},
+		"email longo":    {"nome": "Ana", "email": strings.Repeat("a", 250) + "@x.com", "senha": "12345678"},
 		"campo extra":    {"nome": "Ana", "email": "a@x.com", "senha": "12345678", "admin": true},
 	}
 	for nome, corpo := range casos {
@@ -191,9 +193,21 @@ func TestLoginInvalido(t *testing.T) {
 		})
 	}
 
-	resp, _ := req(t, c, "POST", ts.URL+"/api/auth/login", map[string]any{"email": "ana@x.com"})
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("login sem senha: status = %d, esperado 400", resp.StatusCode)
+	invalidos := map[string]map[string]any{
+		"sem senha":   {"email": "ana@x.com"},
+		"email longo": {"email": strings.Repeat("a", 250) + "@x.com", "senha": "12345678"},
+		"senha longa": {"email": "ana@x.com", "senha": strings.Repeat("a", 73)},
+	}
+	for nome, corpo := range invalidos {
+		t.Run(nome, func(t *testing.T) {
+			resp, r := req(t, novoCliente(t, ts), "POST", ts.URL+"/api/auth/login", corpo)
+			if resp.StatusCode != http.StatusBadRequest {
+				t.Fatalf("status = %d, esperado 400", resp.StatusCode)
+			}
+			if msg, _ := r["erro"].(string); msg == "" {
+				t.Errorf("sem mensagem de erro: %v", r)
+			}
+		})
 	}
 }
 

@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"net/mail"
 	"strings"
@@ -18,6 +19,12 @@ type cadastroReq struct {
 	Senha string `json:"senha"`
 }
 
+const (
+	maxEmail = 254 // maior e-mail válido pela RFC 5321
+	minSenha = 8
+	maxSenha = 72 // o bcrypt só usa os primeiros 72 bytes da senha
+)
+
 func normalizarEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
@@ -26,15 +33,18 @@ func validarCadastro(c cadastroReq) string {
 	if n := utf8.RuneCountInString(c.Nome); n < 2 || n > 100 {
 		return "o nome deve ter entre 2 e 100 caracteres"
 	}
+	if len(c.Email) > maxEmail {
+		return fmt.Sprintf("o e-mail deve ter no máximo %d caracteres", maxEmail)
+	}
 	addr, err := mail.ParseAddress(c.Email)
 	if err != nil || addr.Address != c.Email {
 		return "e-mail inválido"
 	}
-	if len(c.Senha) < 8 {
-		return "a senha deve ter pelo menos 8 caracteres"
+	if len(c.Senha) < minSenha {
+		return fmt.Sprintf("a senha deve ter pelo menos %d caracteres", minSenha)
 	}
-	if len(c.Senha) > 72 {
-		return "a senha deve ter no máximo 72 caracteres"
+	if len(c.Senha) > maxSenha {
+		return fmt.Sprintf("a senha deve ter no máximo %d caracteres", maxSenha)
 	}
 	return ""
 }
@@ -93,6 +103,10 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	l.Email = normalizarEmail(l.Email)
 	if l.Email == "" || l.Senha == "" {
 		writeError(w, http.StatusBadRequest, "informe e-mail e senha")
+		return
+	}
+	if len(l.Email) > maxEmail || len(l.Senha) > maxSenha {
+		writeError(w, http.StatusBadRequest, "e-mail ou senha longos demais")
 		return
 	}
 
